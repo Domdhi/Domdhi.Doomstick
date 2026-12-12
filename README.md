@@ -5,8 +5,9 @@
 > no telemetry. Plug in, double-click, chat.
 
 Two Gemma 4 models (a 5 GB daily-driver and a 17 GB Mixture-of-Experts), a
-43 MB [llamafile](https://github.com/Mozilla-Ocho/llamafile) runtime, three
-launcher scripts, and a static-HTML dashboard. The same files boot on all
+43 MB [llamafile](https://github.com/Mozilla-Ocho/llamafile) runtime, launcher
+scripts, a static-HTML dashboard, and optional offline side arms (Wikipedia,
+maps, speech-to-text, OCR, image generation and more). The same files boot on all
 three OSes from the same USB stick — llamafile is a [Cosmopolitan APE
 polyglot](https://github.com/jart/cosmopolitan), simultaneously a valid
 Windows `.exe`, Linux ELF, macOS Mach-O, and POSIX shell script.
@@ -16,6 +17,16 @@ launcher scripts, the dashboard, args files, and a `build-usb.sh` /
 `build-usb.ps1` that downloads the runtime and weights from upstream and
 assembles the full USB layout for you. You supply the USB and the bandwidth
 (~28 GB of downloads for the full bundle); the script does the rest.
+
+**Quick start**
+
+```bash
+git clone https://github.com/Domdhi/Domdhi.Doomstick.git
+cd Domdhi.Doomstick
+./build-usb.sh /mnt/usb        # Windows: .\build-usb.ps1 D:\
+```
+
+Then plug the stick into any laptop and double-click `start.bat`, `start.command` or `start.sh`. Details in §03 below.
 
 <p>
 <img alt="License" src="https://img.shields.io/badge/license-Apache_2.0-fcd000?style=for-the-badge&labelColor=0a0a08" />
@@ -57,7 +68,7 @@ assembles the full USB layout for you. You supply the USB and the bandwidth
 
   ☢  EMERGENCY BROADCAST · OFFLINE EMERGENCY ASSISTANCE NETWORK  ☣
 
-      CLASSIFICATION  ▸  PUBLIC               DOOMSTICK · v0.10.0 · 2026·05·10
+      CLASSIFICATION  ▸  PUBLIC               DOOMSTICK · v0.12.0 · 2026·05·10
       TRANSMISSION    ▸  OFFLINE              COSMOPOLITAN · CPU-ONLY · USB
       AUTH            ▸  Apache-2.0 + GPL     ENDPOINT · 127.0.0.1 : 8765
 
@@ -98,7 +109,7 @@ This is a recipe — large binary artifacts (model weights, ISOs) live upstream 
 .
 ├── build-usb.sh / .ps1     One-shot script: fetch + assemble USB layout
 ├── presets/                TSV menu data (bundles, ZIM, OSM, Whisper, OCR)
-├── launchers/              start.{bat,command,sh} for AI core + 6 side arms
+├── launchers/              start.{bat,command,sh} for the AI core + one launcher per side arm
 ├── dashboard/              Web assets that deploy to USB root
 │   ├── index.html              Static dashboard
 │   ├── chat/                   Vendored Hollama 0.35.4 chat tab (v0.8+)
@@ -110,10 +121,12 @@ This is a recipe — large binary artifacts (model weights, ISOs) live upstream 
 ├── vault/                  vault/README.txt (ceremony doc; recovery.tar.age gitignored)
 ├── doom/                   Dwasm bundle + DOOM1.WAD wrapper (GPL-2.0 subdir)
 ├── docs-offline/           DevDocs landing zone (manual setup)
-├── docs/
-│   ├── auxiliary-roadmap.md     What's shipped, what's pending
-│   ├── usb-layout.md            What the deployed USB tree looks like
-│   └── setup-devdocs.md         Manual DevDocs walkthrough
+├── field-manual/           Public-domain survival / first-aid / radio reference pages
+├── passwords/              README for the KeePassXC password-manager side arm
+├── licenses/               Notices + licence texts for the bundled third-party tools
+├── docs/                   Per-tool guides (vault, image gen, KeePassXC, ffmpeg, devtools, DevDocs),
+│                           usb-layout.md (the full deployed USB tree), auxiliary-roadmap.md
+├── CHANGELOG.md            Release history
 ├── LICENSE                 Apache-2.0
 └── README.md               This file
 ```
@@ -134,6 +147,9 @@ This is a recipe — large binary artifacts (model weights, ISOs) live upstream 
 ├── 🚀 start-embed.{bat,command,sh}    Embedding side-arm for RAG (port 8769, v0.8+)
 ├── 🚀 start-vault.{bat,command,sh}    Vault decrypt (age, prints cleanup reminder)
 ├── 🎨 start-img.{bat,command,sh}      Field sketch generator (sd.cpp + FLUX)
+├── 🚀 start-passwords.{bat,command,sh}  KeePassXC password manager
+├── 🚀 start-ffmpeg.{bat,command,sh}   ffmpeg shell (PATH primer)
+├── 🚀 start-devtools.{bat,command,sh} ripgrep / fzf / jq / 7-Zip / VSCodium shell (PATH primer)
 ├── 📜 README.txt                      Short version of this doc
 ├── 💬 chat/                           Vendored Hollama chat tab (file://, v0.8+)
 ├── 📓 workspace/<name>/docs/, journal/  Per-workspace RAG corpus (v0.8+)
@@ -161,16 +177,20 @@ This is a recipe — large binary artifacts (model weights, ISOs) live upstream 
 │   │   └── models/supertonic/                     Supertonic int8 ONNX bundle (~120 MB)
 │   ├── age/
 │   │   ├── linux/, mac/, win/         age binary per OS (~9 MB each)
-│   └── sd-img/
-│       ├── linux/, mac/, win/                            sd-cli + libstable-diffusion per OS
-│       ├── models/flux-2-klein-4b-Q4_K_M.gguf            FLUX.2 klein transformer (~2.43 GB)
-│       └── models/full_encoder_small_decoder.safetensors FLUX.2 small-decoder VAE (~238 MB)
+│   ├── sd-img/
+│   │   ├── linux/, mac/, win/                            sd-cli + libstable-diffusion per OS
+│   │   ├── models/flux-2-klein-4b-Q4_K_M.gguf            FLUX.2 klein transformer (~2.43 GB)
+│   │   └── models/full_encoder_small_decoder.safetensors FLUX.2 small-decoder VAE (~238 MB)
+│   ├── keepassxc/, ffmpeg/, devtools/                    per-OS tool binaries (v0.11+)
+│   └── certs/cacert.pem                                  Mozilla CA bundle
 │
 ├── 📚 zim/wikipedia_en_simple_all_nopic_2024-06.zim   ~395 MB (default)
 ├── 🔤 ocr/                            tesseract.js + eng pack    ~15 MB
 ├── 🗺  maps/<region>.osm.pbf          OSM regional data           ~700 KB+ (Monaco default)
 ├── 📖 docs-offline/                   DevDocs (manual setup, not auto-fetched)
 ├── 🪦 doom/                           Dwasm + shareware DOOM1.WAD  ~7.4 MB (GPL-2.0)
+├── 📚 field-manual/                   Public-domain reference pages (open index.html)
+├── 🔑 passwords/vault.kdbx            Your KeePassXC database (you create it; never shipped)
 └── 🔐 vault/                          Recovery vault directory
     ├── README.txt                     Ceremony + key-loss warning
     └── recovery.tar.age               User-created encrypted blob (not shipped)
@@ -272,12 +292,13 @@ Llamafile, redbean, and whisperfile are APE polyglots — they execute on x86_64
 
 ## 🧠 §04 · Payload Manifest
 
-Three weights ship with the kit. Two appear in the launcher menu; the third powers the v0.8 RAG layer behind the chat tab.
+Four weights ship in the full bundle. The first three appear in the launcher menu; EmbeddingGemma powers the RAG layer behind the chat tab.
 
 | Callsign | Size | RAM | Speed (CPU) | Quant | Role | Status |
 |---|---|---|---|---|---|---|
 | **GEMMA-4 / E4B** | 5.0 GB | ≥ 8 GB | ~15 t/s | `Q4_K_M` | Daily driver — **4.5 B effective parameters** (8 B with embeddings). Chat, code, summaries, translation. Good enough for ~95% of normal questions. | `🟢 FIELD READY` |
 | **GEMMA-4 / 26B-A4B** | 17 GB | ≥ 18 GB | ~10 t/s | `UD-Q4_K_M` (MoE) | Mixture-of-Experts — **26 B total / 3.8 B active per token**. Stronger reasoning and longer-context recall, faster than its file size suggests. | `🟡 HEAVY ORDNANCE` |
+| **QWEN3 / 4B** | 2.3 GB | ≥ 4 GB | — | `Q4_K_M` | Lightest, multilingual option in the launcher menu. Also the text encoder for offline image generation. | `🟢 FIELD READY` |
 | **EMBEDGEMMA / 300M** | 329 MB | minimal | n/a | `Q8 QAT` | Sentence embeddings powering the v0.8 RAG layer — `#filename` autocomplete in the chat tab, journal auto-ingest, document Q&A via `/rag/query`. Booted on demand by `start-embed.*` on port 8769. | `🟢 FIELD READY` |
 
 All weights are quantized via [unsloth](https://huggingface.co/unsloth) (Apache 2.0). The runtime is [llamafile 0.10.1](https://github.com/Mozilla-Ocho/llamafile) (Mozilla, Apache 2.0). The base Gemma 4 weights are subject to [Google's Gemma terms](https://ai.google.dev/gemma/terms).
@@ -467,13 +488,13 @@ Fifteen tools shipped from v0.4 through v0.12 — see [`docs/auxiliary-roadmap.m
 | ✅ | **redbean** (3.0.0) | ~5.5 MB | Single-file APE webserver, port 8768. Local platform layer for tools that need real HTTP. Cosmopolitan family, same as llamafile. |
 | ✅ | **DOOM** (Dwasm + shareware WAD) | ~7.4 MB | Browser DOOM via emscripten/PrBoom+, served by redbean. Plug-and-play; no host install. |
 | ✅ | **USB-resident DOOM saves** (v0.6) | tiny | Saves persist to `ai-kit/redbean/saves.db` via redbean's `/save /load /list`. Pre-fetched on boot, hooks `FS.trackingDelegate.onCloseFile` to capture in-game saves. Travel across hosts. |
-| ✅ | **TTS via Sherpa-ONNX + Supertonic** (v0.7) | ~210 MB | Text → audio. POST `text/plain` to `:8768/tts`, get `audio/wav` back. Sherpa-ONNX v1.13.1 native C++ runtime per OS (no Python on host) + Supertonic int8 (~99M params, ranks high on CPU TTS — RTF 0.3 on a literal e-reader). Pivoted away from Kokoro to avoid a Python-on-host dependency. Full research: [`docs/research/tts-rag-2026-05-08.md`](docs/research/tts-rag-2026-05-08.md). |
-| ✅ | **EmbeddingGemma RAG + chat tab + journal** (v0.8) | shared with EmbedGemma + ~3.5 MB Hollama vendor | Vector index over `workspace/<name>/docs/` via redbean's `/rag/ingest` + `/rag/query` endpoints. Pure-Lua cosine over `embedding BLOB` columns (FTS5 isn't available in redbean's bundled lsqlite3 — see architecture doc for the pivot rationale). Vendored Hollama 0.35.4 chat tab at `chat/index.html` with five `_extras-*.js` adapters (`#filename` autocomplete, workspace dropdown, server-backed session persistence via `/chat/save`, three-server provider seed, daily-journal sidebar via `/journal/append`). Embedding side-arm `start-embed.*` boots EmbeddingGemma-300M on port 8769 on demand. Full design: [`docs/research/rag-architecture-2026-05-09.md`](docs/research/rag-architecture-2026-05-09.md). |
+| ✅ | **TTS via Sherpa-ONNX + Supertonic** (v0.7) | ~210 MB | Text → audio. POST `text/plain` to `:8768/tts`, get `audio/wav` back. Sherpa-ONNX v1.13.1 native C++ runtime per OS (no Python on host) + Supertonic int8 (~99M params, ranks high on CPU TTS — RTF 0.3 on a literal e-reader). Pivoted away from Kokoro to avoid a Python-on-host dependency. |
+| ✅ | **EmbeddingGemma RAG + chat tab + journal** (v0.8) | shared with EmbedGemma + ~3.5 MB Hollama vendor | Vector index over `workspace/<name>/docs/` via redbean's `/rag/ingest` + `/rag/query` endpoints. Pure-Lua cosine over `embedding BLOB` columns (FTS5 isn't available in redbean's bundled lsqlite3). Vendored Hollama 0.35.4 chat tab at `chat/index.html` with five `_extras-*.js` adapters (`#filename` autocomplete, workspace dropdown, server-backed session persistence via `/chat/save`, three-server provider seed, daily-journal sidebar via `/journal/append`). Embedding side-arm `start-embed.*` boots EmbeddingGemma-300M on port 8769 on demand. |
 | ✅ | **age-encrypted recovery vault** (v0.9) | ~25 MB | Per-OS `age` v1.3.1 binaries at `ai-kit/age/{linux,mac,win}/`. `vault/recovery.tar.age` is the encrypted blob (user-created). Default ceremony: `tar c recovery/ \| age -p > vault/recovery.tar.age`. Launcher `start-vault.*` decrypts to host tmpdir (preserves POSIX 0600 on SSH keys). Air-gapped from redbean — no HTTP route. BSD-3, native Go binary, no APE polyglot, no Defender FP. Full guide: [`docs/vault-guide.md`](docs/vault-guide.md). |
 | ✅ | **offline image generation** (v0.10) | ~5.0 GB | Per-OS `sd-cli` (stable-diffusion.cpp `master-596-90e87bc`) at `ai-kit/sd-img/{linux,mac,win}/` + FLUX.2 klein 4B Q4\_K\_M transformer GGUF (~2.43 GB) + small-decoder VAE safetensors (~238 MB) at `ai-kit/sd-img/models/` + Qwen3-4B Q4\_K\_M text encoder (~2.33 GB, doubles as AI core option) at `ai-kit/models/`. All Apache-2.0. Launcher `start-img.*` reads a prompt, writes a 1024×1024 PNG to the USB root. Standalone — no redbean coupling, no port. ~1-3 min per image on CPU; needs ~8-10 GB working RAM. Full guide: [`docs/img-guide.md`](docs/img-guide.md). |
 | ✅ | **KeePassXC password manager** (v0.11) | ~250 MB cross-OS | Per-OS KeePassXC 2.7.12 GUI binaries at `ai-kit/keepassxc/{linux,mac,win}/`. Launcher `start-passwords.*` opens the GUI directly against `passwords/vault.kdbx` on the USB. GPL-2.0+. Bundles: balanced + full. Full guide: [`docs/keepassxc-guide.md`](docs/keepassxc-guide.md). |
 | ✅ | **ffmpeg media toolkit** (v0.11) | ~210 MB cross-OS | Static ffmpeg n7.1 per-OS at `ai-kit/ffmpeg/{linux,mac,win}/`. Launcher `start-ffmpeg.*` primes PATH so `ffmpeg` resolves for the session. GPL-3.0+. Pairs with whisperfile for live captions and `sd-img` for animated outputs. Bundle: full-only. Full guide: [`docs/ffmpeg-guide.md`](docs/ffmpeg-guide.md). |
-| ✅ | **Portable dev tools** (v0.12) | ~280 MB cross-OS | ripgrep 14.1.1, fzf 0.61.3, jq 1.7.1, 7-Zip 2409, VSCodium 1.99.3 at `ai-kit/devtools/{linux,mac,win}/`. Launcher `start-devtools.*` primes PATH so all five tools resolve for the session. Mixed licenses: MIT (ripgrep, fzf, jq, VSCodium) + LGPL-2.1 (7-Zip). PortableGit deferred to v0.12.1. Bundle: balanced+full. Guide: `docs/devtools-guide.md`. |
+| ✅ | **Portable dev tools** (v0.12) | ~280 MB cross-OS | ripgrep 14.1.1, fzf 0.61.3, jq 1.7.1, 7-Zip 2409, VSCodium 1.99.3 at `ai-kit/devtools/{linux,mac,win}/`. Launcher `start-devtools.*` primes PATH so all five tools resolve for the session. Mixed licenses: MIT (ripgrep, fzf, jq, VSCodium) + LGPL-2.1 (7-Zip). PortableGit (Windows) is bundled and extracted on first run. Bundle: balanced+full. Guide: [`docs/devtools-guide.md`](docs/devtools-guide.md). |
 | ✅ | **Mozilla CA bundle** (v0.12) | ~226 KB | `cacert.pem` from curl.se/ca/cacert.pem at `ai-kit/certs/`. Always-on (no bundle toggle). Enables `curl --cacert ./cacert.pem` and `REQUESTS_CA_BUNDLE` on air-gapped USB. Refreshed on each build run. MPL-2.0. |
 | ✅ | **Field manual corpus** (v0.12) | ~240 KB committed | Six public-domain topic files at `field-manual/`: FM 21-76 survival, FEMA CERT first aid, edible plants, FCC Part 97 amateur radio, EPA well water, pre-1928 knots. Browse via `field-manual/index.html` (file://, mobile-friendly). All US Government works (PD per 17 U.S.C. § 105) + pre-1928 US Navy sources. 50 MB ceiling for user additions. Bundle: balanced+full. |
 
@@ -506,7 +527,7 @@ A few hard-earned lessons from building this:
 
 This is a recipe project — the most useful contributions are:
 
-- **New tools for the pending menu** (Whisperfile, Tesseract, Kiwix, etc.) — add a fetch step to `build-usb.{sh,ps1}` and a card to `index.html`.
+- **New tools from the pending menu** (Gutenberg books, bigger Wikipedia ZIMs, etc.) or your own — add a fetch step to `build-usb.{sh,ps1}` and a card to `index.html`.
 - **Cross-platform launcher fixes** — anything that improves first-run reliability on a fresh host.
 - **Smaller, faster, or newer models** — particularly anything ≤4 GB that could revive the legacy single-file bundled path.
 - **Bug reports from real USB sticks on real hosts** — especially weird BIOS / PE loader / antivirus interactions.
@@ -539,9 +560,12 @@ Embedded artifacts retain their upstream licenses:
 | Gemma 4 weights | Apache 2.0 + [Google's Gemma terms](https://ai.google.dev/gemma/terms) |
 | EmbeddingGemma | Apache 2.0 + [Google's Gemma terms](https://ai.google.dev/gemma/terms) |
 | unsloth quantizations | Apache 2.0 |
+| Qwen3-4B (text model and FLUX.2 text encoder) | Apache 2.0 |
 | redbean | ISC ([jart/cosmopolitan](https://github.com/jart/cosmopolitan)) |
 | Dwasm bundle (`doom/index.{js,data,wasm}` + our wrapper) | **GPL-2.0** ([GMH-Code/Dwasm](https://github.com/GMH-Code/Dwasm)) |
 | Shareware DOOM1.WAD | Freely redistributable per id Software (Episode 1 only) |
+
+Other bundled tools (KeePassXC, ffmpeg, the dev tools, the CA bundle) keep their own licences. Their notices and licence texts are in [`licenses/`](licenses/), and each tool's licence is also listed in the §09 table.
 
 > [!IMPORTANT]
 > **License boundary — `doom/` is GPL-2.0.** The kit as a whole is Apache-2.0
@@ -582,6 +606,6 @@ _________________________/_ __ \_____________
 
 **stay weird. stay prepared. stay offline.**
 
-`v0.10.0 · "the easel" · 2026·05·10`
+`v0.12.0 · 2026·05·10`
 
 </div>

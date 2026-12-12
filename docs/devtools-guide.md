@@ -18,7 +18,7 @@ interactive shell session — no installation, no network access required.
 
 License files live at `ai-kit/devtools/LICENSE-*` on the USB.
 
-**What is deferred.** PortableGit is planned for v0.12.1 — not in v0.12.
+**PortableGit (Windows).** Shipped as a self-extracting archive; `start-devtools.bat` extracts it on first run, so `git` is available in every devtools session on Windows.
 **Fully offline.** All five tools run without network access. VSCodium's Open
 VSX marketplace requires a connection for new installs; the editor itself does
 not.
